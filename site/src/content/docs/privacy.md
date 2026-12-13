@@ -20,10 +20,14 @@ The guide uses a self-hosted [Umami](https://umami.is/) instance at `umami.artur
 
 Event data uses only fixed categories such as `hero`, `install-guide` or a numeric threshold. It never includes link labels, query strings, command contents, search text, form values, media-library data, credentials or an account identifier.
 
+## Heatmaps and session replay
+
+The guide also records heatmaps and session replays: where people click and scroll, and the pages as they see them. Every input field is masked, so typed text never leaves the browser. The recording goes to the same Umami instance, which runs on our own server in Switzerland; under the Swiss Data Protection Act it needs no consent banner. The recorder follows the same rules as the tracker below: production domain only, and nothing is recorded with Global Privacy Control or Do Not Track.
+
 ## Campaign attribution
 
 For links shared on Reddit or elsewhere, the guide accepts the five standard campaign fields: `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` and `utm_term`. These fields are kept on internal guide links so a visit from the landing page through the install instructions can be measured as one campaign journey. Umami reads them natively from the URL; they are not copied into custom event data and are never added to outbound links.
 
-Before analytics are sent, every other query parameter and the URL fragment are removed. Campaign values accept only a bounded 64-character token alphabet. The tracker sends nothing when the browser enables Global Privacy Control or Do Not Track, and it is restricted to the production guide domain.
+Before page views and events are sent, every other query parameter and the URL fragment are removed. Campaign values accept only a bounded 64-character token alphabet. The tracker sends nothing when the browser enables Global Privacy Control or Do Not Track, and it is restricted to the production guide domain.
 
 Umami is configured without analytics cookies or cross-site identification. No analytics code is loaded when the guide is built with an empty `PUBLIC_UMAMI_WEBSITE_ID`.

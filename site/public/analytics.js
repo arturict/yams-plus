@@ -139,6 +139,28 @@
     window.addEventListener('pagehide', () => window.clearInterval(timer), { once: true });
   };
 
+  // Heatmaps and session replay: Umami's recorder.js, added once the page has loaded and the browser is idle. Inputs
+  // are masked and sampling is set on the Umami server. Same limits as the tracker: production domain only, nothing
+  // with GPC or DNT, and nothing inside Umami's heatmap view, which shows the live page in an iframe.
+  const startRecorder = () => {
+    const tracker = document.querySelector('script[data-website-id][data-host-url]');
+    if (!tracker || window.location.hostname !== 'yamsplus-guide.vercel.app') return;
+    if (!privacySignalEnabled() || window.self !== window.top) return;
+    const recorder = document.createElement('script');
+    recorder.async = true;
+    recorder.src = `${tracker.getAttribute('data-host-url')}/recorder.js`;
+    recorder.setAttribute('data-website-id', tracker.getAttribute('data-website-id'));
+    recorder.setAttribute('data-host-url', tracker.getAttribute('data-host-url'));
+    document.head.appendChild(recorder);
+  };
+  const whenIdle = () => {
+    // Safari has no requestIdleCallback; a short delay after load does the same job there.
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(startRecorder, { timeout: 4000 });
+    else window.setTimeout(startRecorder, 1500);
+  };
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, { once: true });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       preserveCampaignOnInternalLinks();
